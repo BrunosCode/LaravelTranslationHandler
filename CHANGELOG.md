@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-translation-handler` will be documented in this file.
 
+## Unreleased
+
+- Add `translation-handler:diff` and `diff-translations-tool` to compare two translation sources without writing to them.
+
 ## v2.8.1 — Re-runnable migrations - 2026-10-21
 
 ### Fixed

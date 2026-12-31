@@ -6,6 +6,7 @@ use BrunosCode\TranslationHandler\Commands\CheckCommand;
 use BrunosCode\TranslationHandler\Commands\Command;
 use BrunosCode\TranslationHandler\Commands\DeleteCommand;
 use BrunosCode\TranslationHandler\Commands\DeleteGroupCommand;
+use BrunosCode\TranslationHandler\Commands\DiffCommand;
 use BrunosCode\TranslationHandler\Commands\ExportCommand;
 use BrunosCode\TranslationHandler\Commands\FindCommand;
 use BrunosCode\TranslationHandler\Commands\GetCommand;
@@ -18,6 +19,7 @@ use BrunosCode\TranslationHandler\Commands\SyncCommand;
 use BrunosCode\TranslationHandler\Mcp\Tools\CheckTranslationsTool;
 use BrunosCode\TranslationHandler\Mcp\Tools\DeleteTranslationGroupTool;
 use BrunosCode\TranslationHandler\Mcp\Tools\DeleteTranslationTool;
+use BrunosCode\TranslationHandler\Mcp\Tools\DiffTranslationsTool;
 use BrunosCode\TranslationHandler\Mcp\Tools\FindTranslationTool;
 use BrunosCode\TranslationHandler\Mcp\Tools\GetTranslationConfigTool;
 use BrunosCode\TranslationHandler\Mcp\Tools\ListTranslationGroupsTool;
@@ -62,6 +64,7 @@ class TranslationHandlerServiceProvider extends PackageServiceProvider
                 DeleteGroupCommand::class,
                 SortCommand::class,
                 CheckCommand::class,
+                DiffCommand::class,
             ])
             ->hasInstallCommand(function (InstallCommand $command) {
                 $command
@@ -98,6 +101,7 @@ class TranslationHandlerServiceProvider extends PackageServiceProvider
                     DeleteTranslationGroupTool::class,
                     SortTranslationsTool::class,
                     CheckTranslationsTool::class,
+                    DiffTranslationsTool::class,
                 ]
             )]);
         }

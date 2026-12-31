@@ -276,6 +276,28 @@ php artisan translation-handler:sort {from?} {--from-path=} {--locale=*} {--grou
 | `--locale` | Restrict sorting to this locale (repeatable: `--locale=en --locale=it`) |
 | `--group` | Restrict sorting to this key group prefix (repeatable) |
 
+### `translation-handler:diff`
+
+Compare two sources by key and locale without writing translations. Both arguments
+accept `php_file`, `json_file`, `csv_file` or `db`. Use the same format twice to
+compare two checkouts, or compare files with a database.
+
+```bash
+php artisan translation-handler:diff php_file php_file --from-path=/tmp/main/lang --to-path=/tmp/branch/lang
+php artisan translation-handler:diff php_file db --locales=it --locales=en --file-names=mail --only=added,changed --json
+```
+
+Each row has `status`, `key`, `locale`, `from` and `to`. Relative to the first
+source, a key/locale can be `added`, `changed` or `removed`. Unchanged values are
+omitted. Use `--only` for a comma-separated list of statuses. Repeat `--locales`
+and `--file-names` to select the locales and groups. The default is the configured
+scope. The exit code is 0 for no differences, 1 for differences and 2 for
+invalid options. `--json` prints just the array of rows.
+
+The `diff-translations-tool` MCP tool compares configured sources with `from`
+and `to`, plus optional `locales`, `fileNames` and `only` arrays. Custom filesystem
+paths are CLI-only.
+
 ### `translation-handler:check`
 
 Scan the application's backend PHP and frontend JS/TS source for translation usages (`__()`, `trans()`, `trans_choice()`, `Lang::get()`, `@lang`, and `t()` / `i18next.t()`) and report keys that are referenced in code but not defined per locale. A non-zero exit code is returned when any key is missing, so it doubles as a CI gate.
@@ -497,7 +519,7 @@ Set `phpPint` to `true` to run [Pint](https://github.com/laravel/pint) on the PH
 
 ## AI Translation Management with Laravel Boost
 
-When [Laravel Boost](https://github.com/laravel/boost) **v2** is installed, this package auto-registers **12 MCP tools** into Boost's MCP server — no configuration. Any MCP-compatible agent (Claude, Cursor, GitHub Copilot, …) can then browse, add, update, translate, sync, delete, sort, and audit your translations directly.
+When [Laravel Boost](https://github.com/laravel/boost) **v2** is installed, this package auto-registers **13 MCP tools** into Boost's MCP server — no configuration. Any MCP-compatible agent (Claude, Cursor, GitHub Copilot, …) can then browse, compare, add, update, translate, sync, delete, sort, and audit your translations directly.
 
 ```bash
 composer require laravel/boost:^2.0
@@ -512,7 +534,7 @@ Two Boost skills ship with the package and guide the agent — the README only s
 
 All formats accept `php_file`, `json_file`, `csv_file`, `db`.
 
-- **Read** — `get-translation-config-tool` (locales, paths, defaults), `list-translation-groups-tool` (browse keys by depth), `list-translations-tool` (filter by locale/group), `find-translation-tool` (one key + locale).
+- **Read** — `get-translation-config-tool` (locales, paths, defaults), `list-translation-groups-tool` (browse keys by depth), `list-translations-tool` (filter by locale/group), `find-translation-tool` (one key + locale), `diff-translations-tool` (compare two sources).
 - **Write** — `set-translation-tool` (one key + locale), `set-all-locales-translation-tool` (one key, every locale), `set-translation-group-tool` (a whole group in one call), `sync-translations-tool` (copy between formats), `delete-translation-tool`, `delete-translation-group-tool`.
 - **Maintenance** — `sort-translations-tool` (alphabetical; file formats only), `check-translations-tool` (keys used in code but missing per locale).
 

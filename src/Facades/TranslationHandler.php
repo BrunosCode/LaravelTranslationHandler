@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Facade;
 
 /**
  * @method static \BrunosCode\TranslationHandler\Data\Translation|null find(string $from, string $key, string $locale, ?string $path = null)
+ * @method static array diff(string $from, string $to, ?string $fromPath = null, ?string $toPath = null, array $locales = [], array $fileNames = [], array $only = [])
  * @method static \BrunosCode\TranslationHandler\Collections\TranslationCollection listTranslations(string $from, ?string $path = null, ?string $locale = null, ?string $group = null)
  * @method static \Illuminate\Support\Collection<int, string> listGroups(string $from, ?string $path = null, int $level = 0, ?string $search = null)
  * @method static false|int sync(string $from, string $to, bool $force = false, ?string $fromPath = null, ?string $toPath = null)

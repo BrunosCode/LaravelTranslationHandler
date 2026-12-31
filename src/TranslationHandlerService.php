@@ -26,6 +26,64 @@ class TranslationHandlerService
         return $this->get($from, $path)->whereKey($key)->whereLocale($locale)->first();
     }
 
+    /**
+     * Compare two sources without changing either source or this service's options.
+     *
+     * @return list<array{status: string, key: string, locale: string, from: ?string, to: ?string}>
+     */
+    public function diff(string $from, string $to, ?string $fromPath = null, ?string $toPath = null, array $locales = [], array $fileNames = [], array $only = []): array
+    {
+        if (array_diff($only, ['added', 'changed', 'removed'])) {
+            throw new \InvalidArgumentException('Only added, changed and removed are valid statuses.');
+        }
+
+        $options = clone $this->getOptions();
+        $options->locales = $locales ?: $options->locales;
+        $options->fileNames = $fileNames ?: $options->fileNames;
+        $reader = (clone $this)->setOptions($options);
+
+        // Index the entries, not their values: a present translation can be null.
+        $pairs = [];
+        foreach (['from' => [$from, $fromPath], 'to' => [$to, $toPath]] as $side => [$format, $path]) {
+            foreach ($reader->get($format, $path) as $entry) {
+                $pairs[$entry->key][$entry->locale][$side] = $entry;
+            }
+        }
+
+        $rows = [];
+        ksort($pairs, SORT_STRING);
+        foreach ($pairs as $entries) {
+            ksort($entries, SORT_STRING);
+            foreach ($entries as $pair) {
+                $before = $pair['from'] ?? null;
+                $after = $pair['to'] ?? null;
+                if ($before && $after && $before->value === $after->value) {
+                    continue;
+                }
+
+                $status = match (true) {
+                    ! $before => 'added',
+                    ! $after => 'removed',
+                    default => 'changed',
+                };
+                if ($only && ! in_array($status, $only, true)) {
+                    continue;
+                }
+
+                $entry = $before ?? $after;
+                $rows[] = [
+                    'status' => $status,
+                    'key' => $entry->key,
+                    'locale' => $entry->locale,
+                    'from' => $before?->value,
+                    'to' => $after?->value,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     public function listTranslations(string $from, ?string $path = null, ?string $locale = null, ?string $group = null): TranslationCollection
     {
         $collection = $this->get($from, $path);
